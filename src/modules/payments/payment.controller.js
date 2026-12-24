@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { ObjectId } from "mongodb";
 import { getDatabase } from "../../config/database.js";
 import { env } from "../../config/env.js";
+import { isValidPaymentTransactionId } from "./payment.validation.js";
 
 const db = () => getDatabase();
 const payments = () => db().collection("payments");
@@ -147,7 +148,7 @@ const queryGatewayTransaction = async (transactionId) => {
 const processGatewayResult = async (payload = {}) => {
   const transactionId = payload.tran_id;
 
-  if (typeof transactionId !== "string" || !transactionId) {
+  if (!isValidPaymentTransactionId(transactionId)) {
     return {
       success: false,
       message: "Invalid transaction ID.",
@@ -504,10 +505,7 @@ export const paymentSuccess = async (req, res) => {
 const processUnsuccessfulPayment = async (req, requestedStatus, message) => {
   const transactionId = req.body?.tran_id;
 
-  if (
-    typeof transactionId !== "string" ||
-    !/^CP[a-f0-9]{24}$/i.test(transactionId)
-  ) {
+  if (!isValidPaymentTransactionId(transactionId)) {
     return {
       status: "pending",
       message: "Transaction ID is missing or invalid.",
@@ -762,10 +760,7 @@ export const getMyPaymentStatus = async (req, res, next) => {
   try {
     const { transactionId } = req.params;
 
-    if (
-      typeof transactionId !== "string" ||
-      !/^CP[a-f0-9]{24}$/i.test(transactionId)
-    ) {
+    if (!isValidPaymentTransactionId(transactionId)) {
       return res.status(400).json({
         success: false,
         message: "Invalid transaction ID.",
