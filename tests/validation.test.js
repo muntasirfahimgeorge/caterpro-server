@@ -182,3 +182,65 @@ test("AI assistant rejects unsupported conversation roles", () => {
     false
   );
 });
+test("Package creation rejects zero price", () => {
+  assert.equal(
+    createPackageSchema.safeParse({
+      ...validPackage,
+      pricePerPerson: 0,
+    }).success,
+    false
+  );
+});
+
+test("Package creation rejects invalid image URL", () => {
+  assert.equal(
+    createPackageSchema.safeParse({
+      ...validPackage,
+      image: "not-a-url",
+    }).success,
+    false
+  );
+});
+
+test("Package update accepts a valid description", () => {
+  assert.equal(
+    updatePackageSchema.safeParse({
+      description: "Updated catering package description.",
+    }).success,
+    true
+  );
+});
+
+test("Booking creation rejects negative guest count", () => {
+  assert.equal(
+    createBookingSchema.safeParse({
+      ...validBooking,
+      guestCount: -10,
+    }).success,
+    false
+  );
+});
+
+test("Booking creation rejects invalid event date", () => {
+  assert.equal(
+    createBookingSchema.safeParse({
+      ...validBooking,
+      eventDate: "not-a-valid-date",
+    }).success,
+    false
+  );
+});
+
+test("Booking rejection rejects whitespace-only reason", () => {
+  assert.equal(
+    rejectBookingSchema.safeParse({ reason: "     " }).success,
+    false
+  );
+});
+
+test("Category creation rejects an empty name", () => {
+  assert.equal(
+    createCategorySchema.safeParse({ name: "   " }).success,
+    false
+  );
+});
