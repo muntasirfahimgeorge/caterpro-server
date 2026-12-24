@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import { getDatabase } from "../../config/database.js";
 import { env } from "../../config/env.js";
 import { isValidPaymentTransactionId } from "./payment.validation.js";
+import { isMatchingPaymentAmount } from "./payment.validation.js";
 
 const db = () => getDatabase();
 const payments = () => db().collection("payments");
@@ -189,8 +190,7 @@ const processGatewayResult = async (payload = {}) => {
 
   const validStatus = ["VALID", "VALIDATED"].includes(verified.status);
   const sameTransaction = verified.tran_id === payment.transactionId;
-  const sameAmount =
-    Math.abs(Number(verified.amount) - Number(payment.amount)) < 0.01;
+  const sameAmount = isMatchingPaymentAmount(verified.amount, payment.amount);
   const sameCurrency = verified.currency_type === "BDT";
 
   if (!validStatus || !sameTransaction || !sameAmount || !sameCurrency) {
@@ -545,8 +545,7 @@ const processUnsuccessfulPayment = async (req, requestedStatus, message) => {
   }
 
   const sameTransaction = gatewayTransaction.tran_id === transactionId;
-  const sameAmount =
-    Math.abs(Number(gatewayTransaction.amount) - Number(payment.amount)) < 0.01;
+  const sameAmount = isMatchingPaymentAmount(gatewayTransaction.amount, payment.amount);
   const gatewayCurrency =
     gatewayTransaction.currency_type || gatewayTransaction.currency;
   const sameCurrency = gatewayCurrency === "BDT";
