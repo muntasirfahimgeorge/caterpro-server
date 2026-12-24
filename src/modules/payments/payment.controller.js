@@ -314,10 +314,14 @@ export const initiatePayment = async (req, res, next) => {
 
     const amount = Number(booking.totalAmount);
 
-    if (!Number.isFinite(amount) || amount < 10 || amount > 500000) {
+    if (
+      !Number.isFinite(amount) ||
+      amount < env.SSLCOMMERZ_MIN_AMOUNT ||
+      amount > env.SSLCOMMERZ_MAX_AMOUNT
+    ) {
       return res.status(400).json({
         success: false,
-        message: "Payment amount must be between 10 and 500000 BDT.",
+        message: `Payment amount must be between ${env.SSLCOMMERZ_MIN_AMOUNT} and ${env.SSLCOMMERZ_MAX_AMOUNT} BDT.`,
       });
     }
 
