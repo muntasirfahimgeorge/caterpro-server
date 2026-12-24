@@ -41,14 +41,14 @@ export const updatePackageSchema = z
     description: packageFields.description.optional(),
     categoryId: packageFields.categoryId.optional(),
     image: packageFields.image.optional(),
-    images: packageFields.images.optional(),
+    images: z.array(z.string().url()).max(8).optional(),
     pricePerPerson: packageFields.pricePerPerson.optional(),
     minGuests: packageFields.minGuests.optional(),
     menuItems: packageFields.menuItems.optional(),
-    additionalInfo: packageFields.additionalInfo.optional(),
+    additionalInfo: z.string().trim().max(1000).optional(),
   })
   .strict()
-  .refine((data) => Object.keys(data).length > 0, {
+  .refine((data) => Object.values(data).some((value) => value !== undefined), {
     message: "At least one field is required.",
   });
 
