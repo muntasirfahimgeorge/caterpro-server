@@ -70,3 +70,18 @@ Frontend: https://github.com/muntasirfahimgeorge/caterpro-client
 
 ## Project
 CaterPro – Assignment 10
+## Payment Callback Verification
+
+CaterPro uses server-side SSLCommerz verification before marking a booking as paid.
+
+- Payment initiation is restricted to the authenticated customer who owns a completed, unpaid booking.
+- The server calculates the payable amount using the booking data; client-submitted amounts are not trusted.
+- A pending payment lock prevents multiple simultaneous payment sessions for the same booking.
+- Transaction IDs follow the `CP` prefix and 24-character hexadecimal format.
+- Success callbacks are validated with SSLCommerz before payment records are updated.
+- The verified transaction ID, amount, and BDT currency must match the stored payment.
+- Duplicate callbacks are handled idempotently; an already-paid transaction is not processed as a new payment.
+- Failed or cancelled callbacks do not mark a booking as paid.
+- Payment history endpoints return only the authenticated customer's records and exclude sensitive gateway data.
+
+The application must keep SSLCommerz credentials in server-side environment variables. Never expose gateway credentials in frontend code.
